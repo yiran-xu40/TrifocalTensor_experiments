@@ -32,8 +32,12 @@ end
 % Step 3: Solve via SVD
 [~, ~, V] = svd(C, 0);
 t_hat = V(:, end);
-T_hat = reshape(t_hat, [3, 3, 3]);
+% [repo fix] kron() orders the 27 unknowns as 9*(r-1)+3*(s-1)+t (last index fastest),
+% so undo MATLAB's column-major reshape (the printed listing used reshape alone).
+T_hat = permute(reshape(t_hat, [3, 3, 3]), [3, 2, 1]);
 % Step 4: Denormalize tensor
+% [repo fix] x_hat = T1*x enters the first index covariantly, so the first factor is
+% T1(r,a), not inv(T1)(a,r) as printed: T(a,b,c) = sum T1(r,a) inv(T2)(b,s) inv(T3)(c,t) T_hat(r,s,t).
 invT1 = inv(T1); invT2 = inv(T2); invT3 = inv(T3);
 T = zeros(3, 3, 3);
 for a = 1:3
@@ -43,7 +47,7 @@ for a = 1:3
               for r = 1:3
                    for s = 1:3
                         for t = 1:3
-                             val = val + invT1(a,r) * invT2(b, s) * invT3(c,t) * T_hat(r,s,t);
+                             val = val + T1(r,a) * invT2(b, s) * invT3(c,t) * T_hat(r,s,t);
                         end
                    end
               end
