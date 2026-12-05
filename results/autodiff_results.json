@@ -1,0 +1,81 @@
+{
+  "experiment1": [
+    {
+      "sigma": 0.0,
+      "err_ndlt": 8.658702266408303e-15,
+      "err_autodiff_free": 0.00013038854569237608,
+      "err_autodiff_structured": 7.135275470362968e-06,
+      "std_ndlt": 8.894349015939561e-15,
+      "std_free": 5.655620122925359e-05,
+      "std_structured": 7.141818404977118e-06,
+      "time_ndlt": 0.005292177200317383,
+      "time_free": 1.558344554901123,
+      "time_struct": 2.1130836486816404
+    },
+    {
+      "sigma": 0.005,
+      "err_ndlt": 0.01083014404542141,
+      "err_autodiff_free": 0.011854199014433608,
+      "err_autodiff_structured": 0.010828579016491195,
+      "std_ndlt": 0.0038888341346375046,
+      "std_free": 0.006221403476169128,
+      "std_structured": 0.005782071678691093,
+      "time_ndlt": 0.005817985534667969,
+      "time_free": 1.4630151748657227,
+      "time_struct": 2.1274246692657472
+    },
+    {
+      "sigma": 0.01,
+      "err_ndlt": 0.021863747533107325,
+      "err_autodiff_free": 0.023643298259422286,
+      "err_autodiff_structured": 0.021504860074364293,
+      "std_ndlt": 0.007817258658153622,
+      "std_free": 0.012421672729490763,
+      "std_structured": 0.01000856996214914,
+      "time_ndlt": 0.005690622329711914,
+      "time_free": 1.4069224357604981,
+      "time_struct": 2.114316701889038
+    }
+  ],
+  "experiment2": {
+    "non-degenerate": {
+      "ranks_ground_truth": [
+        3,
+        3,
+        3
+      ],
+      "ranks_estimated": [
+        3,
+        3,
+        3
+      ],
+      "ndlt_error_zero_noise": 3.1266286539748215e-15
+    },
+    "generic collinear (C''=1.7C')": {
+      "ranks_ground_truth": [
+        3,
+        3,
+        3
+      ],
+      "ranks_estimated": [
+        3,
+        3,
+        3
+      ],
+      "ndlt_error_zero_noise": 1.4866251888572412e-15
+    },
+    "coincident centers (C''=C')": {
+      "ranks_ground_truth": [
+        2,
+        3,
+        3
+      ],
+      "ranks_estimated": [
+        2,
+        3,
+        3
+      ],
+      "ndlt_error_zero_noise": 9.55170534954927e-15
+    }
+  }
+}

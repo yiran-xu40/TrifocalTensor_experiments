@@ -1,0 +1,39 @@
+======================================================================
+Experiment 1: NDLT vs. autodiff refinement (PyTorch, 5 seeds)
+======================================================================
+
+sigma = 0.0  (mean +/- std over 5 seeds)
+  NDLT (linear, SVD)            : 8.659e-15 +/- 8.9e-15   (5.3 ms)
+  + autodiff, unstructured (27) : 1.304e-04 +/- 5.7e-05   (1.56 s)
+  + autodiff, structured (24)   : 7.135e-06 +/- 7.1e-06   (2.11 s)
+
+sigma = 0.005  (mean +/- std over 5 seeds)
+  NDLT (linear, SVD)            : 1.083e-02 +/- 3.9e-03   (5.8 ms)
+  + autodiff, unstructured (27) : 1.185e-02 +/- 6.2e-03   (1.46 s)
+  + autodiff, structured (24)   : 1.083e-02 +/- 5.8e-03   (2.13 s)
+
+sigma = 0.01  (mean +/- std over 5 seeds)
+  NDLT (linear, SVD)            : 2.186e-02 +/- 7.8e-03   (5.7 ms)
+  + autodiff, unstructured (27) : 2.364e-02 +/- 1.2e-02   (1.41 s)
+  + autodiff, structured (24)   : 2.150e-02 +/- 1.0e-02   (2.11 s)
+
+======================================================================
+Experiment 2: unfolding ranks across configuration types (Thm 4.7)
+======================================================================
+
+non-degenerate:
+  NDLT recovery error (sigma=0): 3.13e-15
+  ranks, ground truth : [3, 3, 3]
+  ranks, NDLT estimate: [3, 3, 3]
+
+generic collinear (C''=1.7C'):
+  NDLT recovery error (sigma=0): 1.49e-15
+  ranks, ground truth : [3, 3, 3]
+  ranks, NDLT estimate: [3, 3, 3]
+
+coincident centers (C''=C'):
+  NDLT recovery error (sigma=0): 9.55e-15
+  ranks, ground truth : [2, 3, 3]
+  ranks, NDLT estimate: [2, 3, 3]
+
+Saved -> ./results/autodiff_results.json
