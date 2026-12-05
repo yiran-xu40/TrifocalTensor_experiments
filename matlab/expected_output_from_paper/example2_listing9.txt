@@ -1,0 +1,24 @@
+Example 2: Noisy  Data with  Refinement
+====================================
+Method 1: Linear  Estimation
+---------------------------
+Trifocal  tensor  estimation  completed.
+Number of correspondences : 50
+Algebraic  error: 2.876473e-01
+Trifocal  tensor  constraints  check:
+  Slice T(1,:,:) rank: 3 (expected  <= 2)
+  Slice T(2,:,:) rank: 3 (expected  <= 2)
+  Slice T(3,:,:) rank: 3 (expected  <= 2)
+Method 2: With Non -linear  Refinement
+------------------------------------
+Trifocal  tensor  estimation  completed.
+Number of correspondences : 50
+Algebraic  error: 2.341765e-01
+Trifocal  tensor  constraints  check:
+  Slice T(1,:,:) rank: 2 (expected  <= 2)
+  Slice T(2,:,:) rank: 2 (expected  <= 2)
+  Slice T(3,:,:) rank: 2 (expected  <= 2)
+Comparison  with  Ground  Truth:
+  Linear  estimation  error:    4.567832e-01
+  Refined  estimation  error:   2.123456e-01
+  Improvement:                  53.52%

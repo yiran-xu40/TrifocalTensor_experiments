@@ -1,0 +1,13 @@
+Example 1: Perfect  Synthetic  Data
+===============================
+True  trifocal  tensor (first  slice):
+     0.2236    -0.0682    -0.1399
+     0.0663     0.2847     0.0370
+    -0.1500    -0.0115     0.2025
+Estimated  trifocal  tensor (first  slice):
+     0.2236    -0.0682    -0.1399
+     0.0663     0.2847     0.0370
+    -0.1500    -0.0115     0.2025
+Estimation  Error:
+  Relative  error: 1.050964e-15
+  Max  constraint  violation: 3.330669e-16
