@@ -19,12 +19,21 @@ nearest neighbor with a 0.8 ratio test (classical multi-view benchmark
 practice, cf. the Oxford evaluations).
 """
 
+import argparse
 import io
+import os
 import struct
 import sys
 import zlib
 import zipfile
+from pathlib import Path
+
 import numpy as np
+
+# Data lives in <repo>/data by default, so the script works from any working
+# directory. Override with --data-dir or the TRIFOCAL_DATA environment variable.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = Path(os.environ.get("TRIFOCAL_DATA", REPO_ROOT / "data"))
 
 rng = np.random.default_rng(42)
 
@@ -82,7 +91,7 @@ def load_png_bytes(raw):
         line = np.frombuffer(d, np.uint8, stride, p).copy(); p += stride
         if ft == 1:   # Sub
             for i in range(ch, stride):
-                line[i] = (line[i] + line[i - ch]) & 0xFF
+                line[i] = (int(line[i]) + int(line[i - ch])) & 0xFF
         elif ft == 2: # Up
             line = (line + prev) & 0xFF
         elif ft == 3: # Average
@@ -526,14 +535,28 @@ class RemoteZip:
         return list(self.entries.keys())
 
 
+KITTI_BASE = "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/"
+KITTI_CALIB = ("calib_cam_to_cam.txt", "calib_imu_to_velo.txt", "calib_velo_to_cam.txt")
+
+
+def fetch_kitti_calib():
+    """fetch the three 2011_09_26 calibration files if they are not present"""
+    calibdir = DATA_DIR / "kitti" / "2011_09_26"
+    if all((calibdir / n).exists() for n in KITTI_CALIB):
+        return calibdir
+    calibdir.mkdir(parents=True, exist_ok=True)
+    z = RemoteZip(KITTI_BASE + "2011_09_26_calib.zip").open()
+    for n in KITTI_CALIB:
+        (calibdir / n).write_bytes(z.read("2011_09_26/" + n))
+    print(f"KITTI: fetched calibration -> {calibdir}")
+    return calibdir
+
+
 def fetch_kitti_subset():
     """fetch only needed image_00 frames and oxts logs from the remote archive"""
     import os
-    zurl = "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_26_drive_0117/2011_09_26_drive_0117_sync.zip"
-    outdir = "data/kitti/2011_09_26_2011_09_26_drive_0117_sync"
-    cache = outdir + ".zip.part"
-    # try local partial zip first; else remote ranges
-    z = RemoteZip(zurl).open()
+    zurl = KITTI_BASE + "2011_09_26_drive_0117/2011_09_26_drive_0117_sync.zip"
+    outdir = str(DATA_DIR / "kitti" / "2011_09_26_2011_09_26_drive_0117_sync")
     prefix = "2011_09_26/2011_09_26_drive_0117_sync/"
     triplets = [(k, k + 5, k + 10) for k in range(1, 101, 10)]     # 10 triplets
     need = sorted({f for t in triplets for f in t})
@@ -541,7 +564,12 @@ def fetch_kitti_subset():
     os.makedirs(outdir + "/oxts/data", exist_ok=True)
     names_img = {f: prefix + f"image_00/data/{f:010d}.png" for f in need}
     names_oxt = {f: prefix + f"oxts/data/{f:010d}.txt" for f in need}
-    missing = [f for f in need if not os.path.exists(f"{outdir}/image_00/data/{f:010d}.png")]
+    missing = [f for f in need
+               if not (os.path.exists(f"{outdir}/image_00/data/{f:010d}.png")
+                       and os.path.exists(f"{outdir}/oxts/data/{f:010d}.txt"))]
+    if not missing:
+        return outdir, triplets
+    z = RemoteZip(zurl).open()
     total = sum(z.entries[names_img[f]][1] for f in missing)
     print(f"KITTI: fetching {len(missing)} frames (~{total/1e6:.1f} MB compressed)")
     for i, f in enumerate(missing):
@@ -558,7 +586,9 @@ def fetch_kitti_subset():
 # ============================ datasets ===================================
 
 def run_corridor():
-    d = "data/corridor"
+    d = DATA_DIR / "corridor"
+    if not (d / "bt.000.pgm").exists():
+        sys.exit(f"corridor data not found in {d}; see data/README.md")
     imgs = [load_pgm(f"{d}/bt.{v:03d}.pgm") for v in (0, 4, 8)]
     Pgt = [np.loadtxt(f"{d}/bt.{v:03d}.P").reshape(3, 4) for v in (0, 4, 8)]
     K = K_from_P(Pgt[0])
@@ -638,7 +668,7 @@ def run_corridor():
     print(f"Guided triplets           : {len(guided)}/{len(common)}")
     print(f"Inlier ratio (tensor)     : {100 * len(inl) / x1.shape[1]:6.2f} %  ({len(inl)}/{x1.shape[1]})")
     print(f"Inlier ratio (F baseline) : {100 * len(inl12) / x1.shape[1]:6.2f} %  ({len(inl12)}/{x1.shape[1]})")
-    print(f"Mean PPP residual (unit)  : {np.mean(res):8.5f}")
+    print(f"Mean PPP residual (unit)  : {np.mean(res):8.2e}")
     print(f"View-3 line distance (px) : tensor {d_tensor:8.3f} | F13-baseline {d_f:8.3f}")
     print(f"Point transfer RMS (px)   : {np.sqrt(np.mean(terr ** 2)):8.3f}  (median {np.median(terr):.3f})")
     print(f"Tensor  pose: eR2 {eR2:6.3f} eR3 {eR3:6.3f} | et2 {et2:6.3f} et3 {et3:6.3f} (deg)")
@@ -691,7 +721,8 @@ def read_calib_file(path):
 
 def run_kitti():
     outdir, triplets = fetch_kitti_subset()
-    calib = read_calib_file("data/kitti/2011_09_26/calib_cam_to_cam.txt")
+    calibdir = fetch_kitti_calib()
+    calib = read_calib_file(calibdir / "calib_cam_to_cam.txt")
     K = calib["K_00"].reshape(3, 3)
     def _tr(fname):
         c = read_calib_file(fname)
@@ -699,8 +730,8 @@ def run_kitti():
             return c["Tr"].reshape(3, 4)
         # older KITTI format: separate R (3x3) and T (3x1)
         return np.hstack([c["R"].reshape(3, 3), c["T"].reshape(3, 1)])
-    imu2velo = _tr("data/kitti/2011_09_26/calib_imu_to_velo.txt")
-    velo2cam = _tr("data/kitti/2011_09_26/calib_velo_to_cam.txt")
+    imu2velo = _tr(calibdir / "calib_imu_to_velo.txt")
+    velo2cam = _tr(calibdir / "calib_velo_to_cam.txt")
     T_imu_velo = np.vstack([imu2velo, [0, 0, 0, 1]])
     T_velo_cam = np.vstack([velo2cam, [0, 0, 0, 1]])
     # cam0 <- imu: imu->velo->cam0
@@ -799,9 +830,25 @@ def run_kitti():
                 et2f=float(np.median(ets2f)) if ets2f else None, et3f=float(np.median(ets3f)) if ets3f else None)
 
 
+def main(argv=None):
+    global DATA_DIR
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("dataset", nargs="?", default="corridor", choices=["corridor", "kitti"],
+                    help="corridor reproduces Table 5.10.1; kitti is an extra check not in the paper")
+    ap.add_argument("--data-dir", type=Path, default=None,
+                    help=f"data root (default: $TRIFOCAL_DATA or {REPO_ROOT / 'data'})")
+    ap.add_argument("--out", type=Path, default=None,
+                    help="optional JSON file for the metrics")
+    args = ap.parse_args(argv)
+    if args.data_dir is not None:
+        DATA_DIR = args.data_dir.resolve()
+    out = run_corridor() if args.dataset == "corridor" else run_kitti()
+    if args.out is not None:
+        import json
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(out, indent=2, default=float))
+        print(f"Saved -> {args.out}")
+
+
 if __name__ == "__main__":
-    which = sys.argv[1] if len(sys.argv) > 1 else "corridor"
-    if which == "corridor":
-        run_corridor()
-    elif which == "kitti":
-        run_kitti()
+    main()

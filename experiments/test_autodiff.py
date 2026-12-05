@@ -30,14 +30,18 @@ non-degenerate and a degenerate (collinear camera centers) configuration,
 showing that rank(T[k]) = 3 vs. rank(T[k]) <= 2 separates the two cases and
 can be monitored at essentially zero cost inside any autodiff pipeline.
 
-Run:  python test_autodiff.py
+Run (from the repository root):  python experiments/test_autodiff.py
 """
 
+import argparse
 import json
 import time
+from pathlib import Path
 
 import numpy as np
 import torch
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 torch.manual_seed(7)
 np.random.seed(7)
@@ -211,7 +215,11 @@ def unfolding_ranks(T, tol=1e-6):
 SEEDS = [7, 17, 27, 37, 47]
 
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Tables 5.13.1 and 5.13.2 (PyTorch autodiff experiment)")
+    ap.add_argument("--out", type=Path, default=REPO_ROOT / "results" / "autodiff_results.json",
+                    help="where to write the JSON results")
+    args = ap.parse_args(argv)
     results = {"experiment1": [], "experiment2": {}}
 
     print("=" * 70)
@@ -298,9 +306,10 @@ def main():
         print(f"  ranks, ground truth : {unfolding_ranks(T)}")
         print(f"  ranks, NDLT estimate: {unfolding_ranks(T_est)}")
 
-    with open("autodiff_results.json", "w") as f:
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with open(args.out, "w") as f:
         json.dump(results, f, indent=2)
-    print("\nSaved -> autodiff_results.json")
+    print(f"\nSaved -> {args.out}")
 
 
 if __name__ == "__main__":
