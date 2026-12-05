@@ -1,7 +1,8 @@
 # Trifocal Tensors in Three-View Geometry: Experiments
 
 This repository contains the code for the numerical and real-image experiments in our paper
-*Trifocal Tensors in Three-View Geometry* (Y. Xu and C. Xu). All numbers reported in
+*Trifocal Tensors in Three-View Geometry* (Y. Xu and C. Xu), available on arXiv as
+[arXiv:2609.24314](https://arxiv.org/abs/2609.24314). All numbers reported in
 Tables 5.10.1, 5.13.1 and 5.13.2 can be regenerated from the scripts below.
 
 ## Installation and usage
@@ -81,11 +82,16 @@ only and not to the datasets.
 
 ## Citation
 
+If you use this code, please cite our paper:
+
 ```bibtex
-@article{xu_trifocal_tensors,
-  title   = {Trifocal Tensors in Three-View Geometry},
-  author  = {Xu, Yiran and Xu, Changqing},
-  year    = {2026},
-  note    = {Under review}
+@misc{xu2026trifocal,
+  title         = {Trifocal Tensors in Three-View Geometry},
+  author        = {Xu, Yiran and Xu, Changqing},
+  year          = {2026},
+  eprint        = {2609.24314},
+  archivePrefix = {arXiv},
+  primaryClass  = {math.AG},
+  url           = {https://arxiv.org/abs/2609.24314}
 }
 ```
