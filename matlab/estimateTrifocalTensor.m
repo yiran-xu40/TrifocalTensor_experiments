@@ -32,7 +32,7 @@ end
 % Each line triple (l1, l2, l3) satisfies the trilinear constraint
 %    sum_{i,j,k} l1(i)*l2(j)*l3(k)*T(i,j,k) = 0 (eq. \eqref{eq5-1:line-constr})
 % The n-th triple contributes one row a_n ' of A (eq. \eqref{eq5-3:A-Nx27}):
-%    A(n, p) = l1(i)*l2(j)*l3(k),    p = 9*(i-1) + 3*(j-1) + k,
+%    A(n, p) = l1(i)*l2(j)*l3(k),    p = i + 3*(j-1) + 9*(k-1)   [repo fix; paper: 9*(i-1) + 3*(j-1) + k],
 % i.e. column p corresponds to the tensor entry T(i,j,k).
 % --------------------------------------------------
 A = zeros(N, 27);                           % pre-allocate for speed
@@ -41,9 +41,11 @@ for n = 1:N
      l2 = lines2(:, n);
      l3 = lines3(:, n);
      idx = 1;
-     for i = 1:3
+     % [repo fix] k outermost, i innermost: idx = i + 3*(j-1) + 9*(k-1) matches the
+     % column-major reshape(t, [3, 3, 3]) used below (the printed listing had i outermost).
+     for k = 1:3
           for j = 1:3
-              for k = 1:3
+              for i = 1:3
                    A(n, idx) = l1(i) * l2(j) * l3(k);
                    idx = idx + 1;
               end
@@ -133,9 +135,11 @@ J = zeros(N, 27);
 for n = 1:N
      l1 = lines1(:, n); l2 = lines2(:, n); l3 = lines3(:, n);
      idx = 1;
-     for i = 1:3
+     % [repo fix] k outermost, i innermost: idx = i + 3*(j-1) + 9*(k-1) matches the
+     % column-major reshape(t, [3, 3, 3]) used below (the printed listing had i outermost).
+     for k = 1:3
           for j = 1:3
-              for k = 1:3
+              for i = 1:3
                    J(n, idx) = l1(i) * l2(j) * l3(k);
                    idx = idx + 1;
               end
