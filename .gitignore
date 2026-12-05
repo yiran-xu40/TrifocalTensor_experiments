@@ -1,0 +1,11 @@
+# Third-party datasets are not redistributed; see data/README.md
+data/corridor/
+data/kitti/
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# MATLAB / Octave
+*.asv
+octave-workspace

@@ -1,0 +1,5 @@
+# Core: eval_real_images.py and tests/ need only numpy.
+numpy>=1.24
+# Tables 5.13.1 / 5.13.2 (experiments/test_autodiff.py) also need PyTorch.
+# The paper reports PyTorch 2.14 (CPU, float64); results in results/ were produced with 2.14.1.
+torch>=2.0
