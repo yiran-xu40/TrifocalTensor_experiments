@@ -13,9 +13,9 @@ cd TrifocalTensor_experiments
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 # download the corridor data into data/corridor/ (see data/README.md), then
-python experiments/eval_real_images.py corridor     # Table 5.10.1
+python experiments/eval_real_images.py corridor --out results/corridor_table_5_10_1.json   # Table 5.10.1
 python experiments/test_autodiff.py                 # Tables 5.13.1 and 5.13.2
-python -m pytest tests                              # synthetic checks, no data needed
+python -m pytest tests                              # checks, see below
 ```
 
 The real-image pipeline requires only NumPy. PyTorch is needed for Tables 5.13.1 and 5.13.2.
@@ -45,6 +45,12 @@ PyTorch 2.14.1 on CPU we obtain 8.7e-15, 1.3e-4 and 7.1e-6, compared with 1.5e-1
 9.9e-6 in the paper. The structured refinement still drifts about one order of magnitude less
 than the unstructured one.
 
+**Tests.** `python -m pytest tests` compares the output of the code with the numbers printed
+in Tables 5.10.1, 5.13.1 (NDLT column) and 5.13.2, and runs the MATLAB listings in GNU Octave.
+A test is skipped when its requirement is missing: the corridor data for Table 5.10.1, PyTorch
+for Tables 5.13.1 and 5.13.2, and `octave` on the `PATH` for the MATLAB code. With all three
+present the 8 tests take about 5 s.
+
 **MATLAB code.** The listings of the paper are collected in `matlab/`. We refer to
 [`matlab/README.md`](matlab/README.md) for the list of files and the corrections made to them.
 
@@ -58,7 +64,7 @@ experiments/
 matlab/                 MATLAB listings from the paper
 data/                   empty, see data/README.md
 results/                reference outputs produced by this code
-tests/                  synthetic checks
+tests/                  checks against the paper (pytest), see Tests above
 ```
 
 ## Remarks
